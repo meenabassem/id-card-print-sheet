@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CardRow } from './components/CardRow';
 import { CropEditor } from './components/CropEditor';
+import { InstallBanner, InstallButton } from './components/InstallBanner';
 import { SettingsPanel } from './components/SettingsPanel';
 import { SheetPage } from './components/SheetPage';
 import { detectCards, loadOpenCv } from './lib/detect';
@@ -248,7 +249,10 @@ export default function App() {
     <>
       <div className="app">
         <header className="app-header">
-          <h1>ID Card Print Sheet</h1>
+          <div className="title-row">
+            <h1>ID Card Print Sheet</h1>
+            <InstallButton />
+          </div>
           <p className="muted">
             Crop front &amp; back photos of ID cards, driving licences or any bank-card-sized card, and get a print-ready,
             double-sided sheet. Everything happens in your browser — images are never uploaded anywhere.
@@ -367,6 +371,8 @@ export default function App() {
           </div>
         </main>
       </div>
+
+      <InstallBanner />
 
       {editing && editingFace && (
         <CropEditor

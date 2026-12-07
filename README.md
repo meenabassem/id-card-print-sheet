@@ -18,6 +18,7 @@ double-sided sheet. It runs entirely in the browser, and images never leave the 
 - Copies auto-fill the sheet by default. You can also set them manually per card.
 - Supports long-edge and short-edge duplex flipping, and a back-side shift (mm) to correct printer misalignment.
 - A4 or US Letter. Gap, margin and card size are configurable.
+- Installable as an app (Chrome/Edge/Android "Install app", iPhone "Add to Home Screen"); phones get an install prompt.
 - Live sheet preview, PDF preview, **Print** directly, or download **PDF** / **Word (.docx, borderless table)** with an optional custom file name.
 
 ## Develop
