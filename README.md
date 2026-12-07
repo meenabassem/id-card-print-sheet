@@ -32,6 +32,11 @@ npm run build          # static site in dist/
 `dist/` is a plain static site with relative asset paths, so it can be deployed to GitHub Pages or Firebase Hosting as is.
 Every push to `main` builds and deploys to GitHub Pages via `.github/workflows/deploy-pages.yml`.
 
+Caching: JS/CSS file names contain a content hash, so browsers cache them safely and never serve stale code.
+Each build also publishes `version.json`. The app fetches it uncached on load, when the tab regains focus and
+every 15 minutes. If a newer build is live, the page reloads itself, or shows a "Reload" bar when cards are
+open so nothing is lost (`src/lib/updates.ts`).
+
 ## Code map
 
 | File | Purpose |

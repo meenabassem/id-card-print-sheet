@@ -10,6 +10,7 @@ import { loadSource, makeFace, newId, releaseFace } from './lib/image';
 import { buildSheets, computeGrid, PAPER_SIZES_MM, pagesInPrintOrder, resolveCopies } from './lib/layout';
 import { DEFAULT_SETTINGS, downloadBlob, toFileName, usePersistentSettings } from './lib/settings';
 import type { Card, Face, Quad, Side, SourceImage } from './lib/types';
+import { alreadyReloadedFor, reloadForBuild, useNewerBuild } from './lib/updates';
 
 const newCard = (n: number): Card => ({ id: newId(), label: `Card ${n}`, copies: 1, autoCopies: true });
 const slotKey = (cardId: string, side: Side) => `${cardId}:${side}`;
@@ -35,6 +36,16 @@ export default function App() {
   useEffect(() => {
     cardsRef.current = cards;
   }, [cards]);
+
+  // A newer deploy exists: reload right away when nothing would be lost, otherwise ask.
+  const newerBuild = useNewerBuild();
+  const hasWork = cards.some((c) => c.front || c.back);
+  const showUpdateBar = newerBuild !== null && (hasWork || alreadyReloadedFor(newerBuild));
+  useEffect(() => {
+    if (newerBuild && !hasWork && !alreadyReloadedFor(newerBuild)) {
+      reloadForBuild(newerBuild);
+    }
+  }, [newerBuild, hasWork]);
 
   const aspect = settings.cardWidthMm / settings.cardHeightMm;
   const grid = useMemo(() => computeGrid(settings), [settings]);
@@ -243,6 +254,16 @@ export default function App() {
             double-sided sheet. Everything happens in your browser — images are never uploaded anywhere.
           </p>
         </header>
+
+        {showUpdateBar && (
+          <div className="update-bar" role="status">
+            <span>
+              A new version of this app is available.
+              {hasWork && ' Reloading clears the cards you added, so download or print first if you need them.'}
+            </span>
+            <button type="button" className="primary" onClick={() => reloadForBuild(newerBuild)}>Reload</button>
+          </div>
+        )}
 
         {error && (
           <div className="alert" role="alert">

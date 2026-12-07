@@ -1,5 +1,6 @@
 import { landscapeQuad, orderQuad, quadCenter } from './geometry';
 import type { Point, Quad } from './types';
+import { STALE_ASSET_EVENT } from './updates';
 // Imported as a URL, not as a module: OpenCV.js is a UMD script, and running it through the
 // bundler's CommonJS interop breaks the Promise it exports in production builds. Loaded as a
 // classic <script>, it sets `window.cv` exactly as OpenCV intends.
@@ -19,6 +20,8 @@ function loadScript(src: string): Promise<void> {
     script.onload = () => resolve();
     script.onerror = () => {
       script.remove();
+      // Usually means this page is from an older deploy whose files were replaced.
+      window.dispatchEvent(new Event(STALE_ASSET_EVENT));
       reject(new Error('Could not download OpenCV.js'));
     };
     document.head.appendChild(script);
