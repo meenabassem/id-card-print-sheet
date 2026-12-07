@@ -3,6 +3,8 @@
 Turn photos/scans of ID cards, driving licences (any ISO ID-1 / bank-card-sized card) into a print-ready,
 double-sided sheet. It runs entirely in the browser, and images never leave the device.
 
+**Live app:** https://meenabassem.github.io/id-card-print-sheet/
+
 ## Features
 
 - Upload from the gallery, take a photo with the camera, or drag & drop. One scan with **both sides** on it also works.
@@ -28,6 +30,7 @@ npm run build          # static site in dist/
 ```
 
 `dist/` is a plain static site with relative asset paths, so it can be deployed to GitHub Pages or Firebase Hosting as is.
+Every push to `main` builds and deploys to GitHub Pages via `.github/workflows/deploy-pages.yml`.
 
 ## Code map
 
