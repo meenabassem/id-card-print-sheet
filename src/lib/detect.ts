@@ -1,5 +1,9 @@
 import { landscapeQuad, orderQuad, quadCenter } from './geometry';
 import type { Point, Quad } from './types';
+// Imported as a URL, not as a module: OpenCV.js is a UMD script, and running it through the
+// bundler's CommonJS interop breaks the Promise it exports in production builds. Loaded as a
+// classic <script>, it sets `window.cv` exactly as OpenCV intends.
+import opencvUrl from '@techstark/opencv-js/dist/opencv.js?url';
 
 /* OpenCV.js has no usable typings for this build; keep `any` contained in this file. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -7,24 +11,42 @@ type CV = any;
 
 let cvPromise: Promise<{ cv: CV }> | null = null;
 
+function loadScript(src: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => {
+      script.remove();
+      reject(new Error('Could not download OpenCV.js'));
+    };
+    document.head.appendChild(script);
+  });
+}
+
 /** Lazily download + initialise OpenCV.js (~13 MB, cached by the browser afterwards). */
 export function loadOpenCv(): Promise<{ cv: CV }> {
   if (!cvPromise) {
-    cvPromise = import('@techstark/opencv-js').then(async (mod) => {
-      const cvModule: CV = mod.default ?? mod;
-      // The value is wrapped in an object on purpose: the emscripten module is "thenable",
-      // and resolving a promise with it directly can hang.
-      if (cvModule instanceof Promise) {
-        return { cv: await cvModule };
+    cvPromise = (async () => {
+      await loadScript(opencvUrl);
+      const cvGlobal: CV = (window as unknown as { cv?: CV }).cv;
+      if (!cvGlobal) {
+        throw new Error('OpenCV.js loaded but did not initialise');
       }
-      if (cvModule.Mat) {
-        return { cv: cvModule };
+      // The value is wrapped in an object on purpose: the emscripten module can be "thenable",
+      // and resolving a promise with it directly can hang.
+      if (cvGlobal instanceof Promise) {
+        return { cv: await cvGlobal };
+      }
+      if (cvGlobal.Mat) {
+        return { cv: cvGlobal };
       }
       await new Promise<void>((resolve) => {
-        cvModule.onRuntimeInitialized = () => resolve();
+        cvGlobal.onRuntimeInitialized = () => resolve();
       });
-      return { cv: cvModule };
-    });
+      return { cv: cvGlobal };
+    })();
     cvPromise.catch(() => {
       cvPromise = null;
     });
